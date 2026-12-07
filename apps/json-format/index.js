@@ -1324,7 +1324,15 @@ new Vue({
 
         compress: function () {
             if (this.format()) {
-                let jsonTxt = this.jfCallbackName_start + this.jsonFormattedSource + this.jfCallbackName_end;
+                // jsonFormattedSource 现在是 4 空格缩进的展示文本（供 Formatter 复用），
+                // 压缩需要紧凑单行内容，这里单独再序列化一次。
+                let source = this.jsonFormattedSource;
+                try {
+                    source = this.safeStringify(parseWithBigInt(source));
+                } catch (_) {
+                    // 兜底：解析失败时保持 format() 的结果
+                }
+                let jsonTxt = this.jfCallbackName_start + source + this.jfCallbackName_end;
                 this.disableEditorChange(jsonTxt);
             }
         },

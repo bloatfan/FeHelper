@@ -436,6 +436,20 @@ describe('explicit string escape / unescape (#647)', () => {
     });
 });
 
+describe('compress writes compact JSON back into the editor', () => {
+    it('minifies instead of echoing the indented formatted source', async () => {
+        const page = createFormatPage();
+        page.context.source = '{\n  "a": 1,\n  "b": [2, 3]\n}';
+        vm.runInContext('editor.setValue = value => { window.source = value; };', page.context);
+
+        page.app.compress();
+
+        expect(page.context.source).toBe('{"a":1,"b":[2,3]}');
+        // 让 format() 里异步的 Formatter.format 收尾，避免泄漏到后续用例
+        await Promise.resolve();
+    });
+});
+
 describe('node editing keeps derived result actions current', () => {
     it('updates the source used by extraction and Schema after a node is deleted', () => {
         const page = createFormatPage();
